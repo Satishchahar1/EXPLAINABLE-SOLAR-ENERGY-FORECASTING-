@@ -2,6 +2,13 @@
 
 This archive contains the scientific implementation for the Liverpool John Moores University thesis study of PVOD v1.0 Version 4, Station01. The original experiment uses August–November 2018 for development, December 2018 for calibration and January 2019 for evaluation at 1, 3 and 24 hours. The later adapted TSMixer/LSTM comparison uses February–May 2019 as a supplementary evaluation period with uncertain prior outcome exposure.
 
+## Technical distribution
+
+The source package contains the Station01 research code, validation scripts, configuration and technical execution records. Working AI-assisted editorial drafts are excluded. Historical execution records retain the original artifact names and checksum references used by the validation code.
+
+- [Station01 results archive on Google Drive](https://drive.google.com/file/d/18lax6MC4fwTOWMOXpix28TB8jqsbMfb0/view)
+- [Source and results downloads on GitHub Releases](https://github.com/Satishchahar1/EXPLAINABLE-SOLAR-ENERGY-FORECASTING-/releases)
+
 ## Where to start
 
 | Folder | Contents |
