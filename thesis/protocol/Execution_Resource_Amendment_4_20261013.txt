@@ -1,0 +1,76 @@
+FOURTH COMPUTE SCHEDULING AMENDMENT - 13 OCTOBER 2026
+
+Scope
+Complete the remaining independent development explanation partitions using
+the reviewed models, samples, backgrounds and mathematical implementation.
+The source proposal, statistical protocol, candidate budgets, model fits,
+feature sets, 2,048-row sample maximum, 256-row background and 20 daily-block
+permutations remain unchanged. December and January outcomes remain unopened.
+
+Reason
+The first production explanation partition demonstrated that serial exact
+interventional SHAP is a substantial remaining computation. Month/horizon
+partitions depend only on completed immutable tree artifacts and development
+data. Their order does not affect their calculations. Reassigning completed
+SARIMA capacity can shorten elapsed time without changing those calculations.
+
+Activation conditions
+1. The supplemental h96 SARIMA pool and all its owned workers have exited.
+2. The original serial explanation process has completed a verified first
+   partition. A reviewed launcher may stop only the identified original process
+   after that checkpoint, retain its completed partition and archive an
+   incomplete following partition without treating it as a result.
+3. The separate parallel_explanation_runner.py launcher has passed independent
+   source review and tests for resource leases, staging isolation, unchanged
+   invocation, output validation and publication without overwriting evidence.
+4. An immutable root authorization record pins the launcher and review hashes,
+   permitted CPUs, stopped h96 process identities and current SARIMA peers.
+   This is an execution gate within the user's existing authorization.
+
+CPU and memory allocation
+- The primary and h12 SARIMA pools keep their existing worker counts,
+  one-thread numerical settings and exact CPU 0-23 affinity mask (0xFFFFFF).
+  The active, source-frozen h12 helper enforces that mask; do not narrow it.
+- At most eight explanation workers receive one distinct CPU each from 16-23.
+  Each calls the unchanged explanation_runner.explain_one implementation on
+  one exclusive horizon/month partition. Native children inherit that CPU.
+- SARIMA and explanation affinity masks therefore overlap on CPUs 16-23.
+  The operating system schedules their work within the same fixed CPU union;
+  this is not a claim of eight exclusively reserved physical processors.
+- The controller, final assembly, Ridge and other side work use CPU 24.
+- The union is CPUs 0-24: 25 of 32 logical CPUs, or 78.125 percent. Seven CPUs
+  remain outside research affinity masks. This remains below the user's
+  80 percent CPU ceiling. Process affinity is verified and monitored.
+- Retain the stricter 24 GB aggregate resident-memory guard for all owned
+  Liverpool research environments and their descendants. The user's 100 GB
+  ceiling does not increase this project limit. On a guard failure, stop only
+  identified owned jobs and retain completed evidence. Exclude unrelated apps.
+
+Explicit operational override
+The frozen model_slot lock serializes all explanation work. The separate
+launcher replaces that imported context only inside its own worker process
+with a reviewed exclusive one-CPU/resource-lease context. This is an explicit
+runtime scheduling override, recorded in each partition's execution_context.
+It does not modify explanation_runner.py, native_tree_shap.py or their reviewed
+hashes, bypass their source/plan/equivalence/additivity checks, or alter random
+seeds, rows, feature coalitions, fitted parameters or output arithmetic.
+
+Evidence handling
+- Use exclusive controller/partition leases and distinct staging roots.
+- Keep mutable progress, logs, staging and dispatch records outside the final
+  development_explanations_v2 evidence folder.
+- Validate completed staging output before publication. Publish only to an
+  absent target directory. Reuse a verified completed target; never replace it.
+- Preserve abandoned partial folders separately with their execution context.
+- Finalize immutable scheduling metadata before running the unchanged serial
+  runner once for verification, reuse and final stability/manifest assembly.
+- The final audit must verify all nine partitions, 243 ranking comparisons,
+  reviewed source hashes, saved arithmetic and complete artifact hashes.
+- Completed SARIMA cache bridges still require final equivalence verification
+  after all their writers stop. Parallel explanation work adds no fit candidate.
+
+Authorization and limits
+The user requested continuation on 13 October and permits bounded substantial
+computation. This reversible scheduling amendment stays within that scope.
+It is not a change in research design, supervisor approval, a final-test result,
+or authorization for automatic restart after a later user-requested pause.

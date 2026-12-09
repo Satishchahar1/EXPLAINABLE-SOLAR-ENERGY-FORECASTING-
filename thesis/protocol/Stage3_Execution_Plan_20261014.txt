@@ -1,0 +1,99 @@
+STAGE 3 - LOCKED CALIBRATION AND JANUARY EVALUATION
+14 October 2026. Technical execution plan; no assessed thesis text.
+
+Authority: original proposal and frozen protocol.json. The user requested the
+next stage after development closure and requires backend-only access.
+
+Original development sources and results remain byte-identical. New stage3_*
+modules implement the next stage. No estimators, selected groups, parameters,
+scalers, Ridge coefficients, ramp thresholds or horizons are refitted/reselected.
+The original temporal_rules.py remains preserved because development receipts
+bind it. stage3_rules.DelayedACI is the repaired implementation for actual ACI.
+Its full batch is validated before mutation; repeated, unissued, future and
+backward feedback fail. Missing targets are consumed once without an update.
+
+The extended feature engine copies the frozen causal F1-F3 transformations,
+with a separate August-January scope guard. Tests require exact equality on
+development data and invariance to poisoned origin/future values. Forecast
+issuance eligibility uses origin-available features/history, not future target
+validity. Evaluation additionally requires valid ground truth. Missing/invalid
+future targets still have issued ACI intervals when predictors are available;
+their matured feedback is logged without an alpha update.
+
+Before opening December values, freeze all stage sources, tests, model files,
+model/threshold choices, environment lock and scientific protocol. January
+numeric values remain behind the timestamp-only raw-record gate. Decode only
+power and local-weather fields for the allowed month; do not parse NWP values.
+Reindex the regular grid, preserve missing values and do not impute/clip targets.
+Collapse byte-identical duplicates with counts; conflicting timestamps are
+excluded and explicitly recorded. The common cohort requires all F1-F3 history,
+both naive inputs, valid targets and available predictions for all seven models.
+
+December: predict all seven frozen point models. Calibrate each primary model,
+Ridge and strongest tree on the same eligible December rows per horizon, strictly
+before 31 December 23:00 / 21:00 / 00:00 for 1h / 3h / 24h respectively.
+Use absolute errors of clipped forecasts and exact ceil((n+1)*0.90) rank; no
+interpolation or rank clamp. Require >=100 scores on >=7 days. Validate these
+outputs independently before freezing the calibration artifacts for January.
+
+January: one recorded evaluation attempt, with immutable started marker.
+Use saved final models and frozen December radii. Filter SARIMA forward from
+August with frozen parameters and observed prefixes; no future smoother.
+Static intervals use [max(0,p-q),min(20,p+q)], inclusive endpoints. The ACI
+sensitivity uses primary 1h SARIMA, alpha=.10, gamma=.005, fixed December pool,
+four-step feedback delay, no daily reset and no January residual pool additions.
+Retain issued alpha/radius/bounds and exactly-once feedback records.
+
+Metrics: point MAE/RMSE/MBE (MW), nMAE (% of 20 MW); PICP, coverage gap, MPIW,
+and interval score at alpha=.10. All-hours, daylight, night, and frozen
+low/medium/high ramps for all-hours and daylight. Preserve denominators and
+represented days. Report raw/clipped counts and prediction failures explicitly.
+
+Paired inference: Ridge minus each of six point comparators. For intervals,
+all pairs among frozen recipients (Ridge first, remaining names alphabetical),
+plus ACI minus primary static at 1h. Use 2,000 nonwrapping moving-day block draws,
+primary 3 days; sensitivities 1 and 7 days; NumPy PCG64 seed 1229674+h. This RNG
+choice is frozen before held-out values. Reuse exact paired day indices across
+comparisons and metrics. Daily sufficient sums compute exact pooled row MAE,
+MSE then RMSE, MBE and interval metrics; daily RMSE is never averaged.
+Keep each sampled day's original row arrays. Condition masks are applied after
+sampling the original paired days. Require >=10 represented condition days and
+>=5 candidate consecutive condition blocks; retain insufficiency labels rather
+than stitching gaps or dropping empty replicates. Save all 2,000 effect values.
+Report percentile 2.5/97.5 bounds and candidate-minus-comparator sign.
+
+Verification: synthetic leakage/access/ACI/quantile/bootstrap tests; development
+feature equivalence; synthetic inputs through all saved models; independent
+December quantile arithmetic; first/middle/last native SARIMA reproduction for
+each horizon in each partition; independent January metric, ACI replay, and
+bootstrap interval/selected-replicate checks. Revalidate all frozen hashes.
+
+Pre-holdout numeric audit disposition: independently evaluated direct windows
+showed pandas incremental rolling standard deviation residuals up to about
+0.000001 MW in development flat-power windows. Squared standard deviations
+(variances) must agree to absolute 1e-10 MW^2 and relative 1e-10. Native tree
+reproduction preserves the original pandas standard-deviation arithmetic used
+in training; substituting mathematically zero values can change tree paths.
+This numerical sensitivity is disclosed, not fixed by changing trained inputs.
+Similarly, a 5.6e-16 difference in a weather rolling mean crossed a LightGBM
+threshold on synthetic validation input. The verifier checks independent
+direct-window means, lags and calendar geometry to 1e-10 absolute/relative
+tolerance, then reproduces native rolling/angle arithmetic for exact tree
+predictions. Native-prediction checks must pass to 1e-8 MW absolute tolerance;
+they are not replaced by a loose prediction tolerance.
+CSV reloads use round-trip float parsing to preserve saved binary values.
+Initial verifier-test failures are retained under preflight/diagnostics.
+
+Resource policy: inference only, one process, affinity to at most 8 logical CPUs,
+serial BLAS, up to 8 tree prediction workers, 16 GB memory ceiling. These are
+below user ceilings and the earlier 24 GB development budget. No GPU transition
+is warranted for this bounded inference workload. Record measured memory.
+
+Preserved caveats: zero observation delay is a conditional simulation;
+interval-label/actual release timing is unverified. F4 future NWP remains excluded.
+Empirical intervals do not establish an unconditional coverage guarantee.
+Bootstrap uncertainty is conditional on fitted models and one January month,
+does not include selection uncertainty, under-samples boundary days, and is
+descriptive across multiple comparisons rather than familywise-adjusted testing.
+Literature full-text review, institutional requirements and learner writing are
+subsequent work; supervisor calls remain with the user.

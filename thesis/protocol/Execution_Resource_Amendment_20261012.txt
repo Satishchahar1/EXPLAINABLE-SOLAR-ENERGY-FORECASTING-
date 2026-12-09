@@ -1,0 +1,44 @@
+EXECUTION RESOURCE AMENDMENT — 12 OCTOBER 2026
+
+Applies to the development experiment after the initial SARIMA timing pilot.
+This is an implementation record, not supervisor approval or assessed thesis prose.
+
+The controlling proposal is unchanged. The frozen statistical protocol remains
+LJMU-PVOD-20261012-v1 (SHA256 c34b928d40a43e329d5b1d46d09a70de18ad28e2e26d564dca7f2a46b5fcf831).
+This dated record supersedes ONLY that protocol's computational scheduling
+default of one simultaneous model fit, eight workers and 16 GB soft memory.
+
+Reason: the first exact seasonal SARIMA candidate required 46.01 seconds for
+1,240 training observations, 97 states, 19 optimizer iterations and 132
+likelihood calls. It converged under the prescribed objective/optimizer.
+Its measured peak working set was approximately 171 MB. The planned searches
+contain hundreds of independent fits and longer histories. Serial scheduling
+would substantially extend the wall-clock run without adding statistical value.
+Evidence: ../evidence/sarima/timing_pilot.json.
+
+The user has authorized continuing the stage and permits up to 80% CPU and
+100 GB RAM while leaving the computer responsive. The machine reports
+32 logical CPUs and approximately 128 GB physical RAM.
+
+Revised scheduling limits:
+- One existing tree runner, at most eight tree-library workers and serial BLAS.
+- At most eight SARIMA worker processes, each one native/BLAS thread and no
+  additional process pool. Maximum combined numerical workers: sixteen.
+- This nominal worker budget is 50% of 32 logical CPUs, below the user's ceiling.
+- Aggregate research-process soft memory ceiling: 24 GB, below the user's ceiling.
+  Record actual peak usage and fail/stop launching additional work if exceeded.
+- Heavy attribution/permutation work starts only after tree fitting is finished
+  or occupies the existing tree-side execution slot. No additional model pool.
+- Retain individual fit cache/provenance, source hashes, optimizer convergence,
+  warnings, duration and memory. The process pool schedules independent fits;
+  it does not share or alter fitted model parameters.
+
+No statistical changes are made: the same source file, three horizons, F1–F3,
+eight SARIMA candidates, sixteen tree configurations, seeds, fitting cutoffs,
+inner/monthly partitions, selection objective, clipping and holdout boundaries
+remain in force. No candidate budget is reduced. No calibration or test values
+are opened. This amendment was decided from computational timing and resource
+availability, not forecast accuracy or model ranking.
+
+The earlier frozen protocol and original run manifests remain historical records.
+The revised SARIMA execution manifest must reference this amendment and its hash.

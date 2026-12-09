@@ -1,0 +1,305 @@
+LJMU RESEARCH EXECUTION PROTOCOL — 12 OCTOBER 2026
+
+
+
+Status: dated implementation choices for development; not supervisor approval, final thesis text, or evidence of completed experiments.
+
+Authority: LJMU_Research_Proposal.docx
+
+SHA256: d747bdf1a8f1ac1225ef810bb323dd4e842f184eae8e6d8cc1828a029c042d68
+
+The supplied proposal is unchanged. No real PVOD records or January outcomes were opened by this protocol work.
+
+
+
+PRESERVED RESEARCH QUESTIONS
+
+RQ1. How does the contribution of calendar, solar-position, lagged power, historical local-weather and future NWP features change for direct 1-hour, 3-hour and 24-hour PV power forecasts?
+
+RQ2. Does a Ridge stacking model trained from chronological out-of-fold predictions improve point-forecast accuracy over persistence, seasonal naïve, SARIMA and the strongest individual tree model?
+
+RQ3. Which input features are consistently influential in the strongest tree model across forecast horizons, validation folds and low-, medium- and high-ramp conditions?
+
+RQ4. How reliable and sharp are the horizon-specific 90% split-conformal intervals on January 2019, including daylight and ramp conditions, and how does ACI affect the 1-hour result?
+
+
+
+PRESERVED OBJECTIVES
+
+O1. Obtain and examine the official Station01 data, confirm its time and variable definitions, and prepare a six-month local-time dataset suitable for the three forecast horizons.
+
+O2. Create four forecast-time feature groups and compare persistence, seasonal naïve, SARIMA, Extra Trees, LightGBM and CatBoost using expanding-window validation.
+
+O3. Build a Ridge stack from chronological out-of-fold tree-model predictions and compare it with the strongest component and benchmark forecasts on identical timestamps.
+
+O4. Use SHAP and blocked permutation importance to examine the main drivers of the strongest tree model and the stability of those drivers across horizons and ramp conditions.
+
+O5. Calibrate static 90% split-conformal intervals on December 2018, evaluate them on January 2019, and compare them with a pre-specified ACI sensitivity analysis for the 1-hour horizon.
+
+
+
+EXECUTION ORDER
+
+1. Complete official source/units/time/availability audit and freeze the native field dictionary.
+
+2. Generate development-only features, splits and common cohorts; verify temporal provenance.
+
+3. Run fixed-group ablations and nested past-only tuning; save honest chronological OOF predictions.
+
+4. Fit/check Ridge, explanations and development thresholds; freeze final model and code hashes.
+
+5. Calibrate on causally available December residuals; then run the single locked January evaluation.
+
+6. Produce evidence tables/figures and have the learner interpret actual findings in their own thesis.
+
+
+
+M01 — Independent feature and parameter selection
+
+Disposition: operational_default_set; real-data eligibility gate remains
+
+Generate each September, October and November OOF month with settings selected exclusively before its earliest forecast origin. Use three inner validation blocks, each SIX days, ending at the outer fitting cutoff C. Their starts are C−18 days, C−12 days and C−6 days; each end is exclusive. For every inner block [b,e), fit on eligible targets strictly before b−hΔ. The available training starts on 1 August; no July warm-up data enter the main experiment. Require at least seven calendar days of feature-complete training history and at least three eligible days per inner validation block. If unmet, stop the tuned comparison and document insufficiency; do not silently switch to random folds or use the held-out month.
+
+Calendar feasibility is checked with both the 96-step history warm-up and the horizon-specific inner/outer cutoffs. On the complete August grid, the first September inner training has 1,140/1,116/864 eligible rows for h=4/12/96. The 24-hour case therefore retains nine full training days. An initial seven-day-block layout would have retained only 576 rows (six days) for h=96 and failed the declared minimum; the final six-day layout corrects that feasibility defect without relaxing the minimum. This is a pre-experiment calendar correction, not a response to forecasting performance.
+
+For each tree family and horizon, compare eligible F1–F4 using the fixed configurations below on the same inner timestamps. Select by arithmetic mean of the three block MAEs. A tie within 1e−6 MW goes to the smaller feature group, then lower across-block MAE standard deviation. Tune only that selected group using 16 unique configurations (fixed default plus 15 sampled without replacement from the finite space, seed 1229674+h). Rank by mean MAE, then lower block standard deviation, then deterministic candidate index. No outer-month early stopping, best-iteration selection or preprocessing fit is allowed. Failed configurations consume their slot and must have failure records; a candidate needs all inner blocks to rank.
+
+Retain separate fixed-configuration outer ablation predictions for RQ1, with F1–F4 compared on identical eligible rows. These three development folds describe feature contribution; their eventual winner is selected on development evidence, so that selected development score is not an unbiased test estimate.
+
+For the final pre-December fit ONLY, follow the proposal’s section 7.4 monthly-selection rule: select each tree family’s feature group by mean MAE over its fixed-configuration September, October and November ablations, with November validation labels truncated strictly before final cutoff C=1 December 00:00−hΔ. Then tune that selected group with the same 16-configuration candidate pool over the three expanding monthly folds, also truncating the final November validation tail. Each candidate’s monthly training obeys the corresponding earliest-origin cutoff. This final search may use September–November outcomes because every selected label precedes the first December origin; it must not be presented as an independent evaluation of the selected winner. Refit the winning configuration on all eligible August–November training labels strictly before C.
+
+Historical OOF rows remain those from nested past-only six-day-block selection; never overwrite them with predictions from the final, pooled-month-selected group/parameters. Keep separate artefact IDs for honest OOF, fixed monthly ablations and retrospective final-search predictions. Preserve each OOF row’s actual selected group/configuration, training cutoff and selection cutoff. The change from earlier nested selections to a final pooled-month selection follows the controlling proposal and introduces a documented OOF-to-refit distribution change; its consequences are assessed on the untouched January test.
+
+Sources: P01, P02, P03
+
+
+
+M02 — Target-calendar splits and availability-aware boundaries
+
+Disposition: operational_default_set; timestamp semantics verification remains
+
+All split and evaluation calendars refer to TARGET timestamps in Asia/Shanghai. For a target u, origin t=u−h×15 minutes. Development targets: September, October and November 2018; training expands from 1 August. At a held-out block beginning B, the first origin is C=B−hΔ. Freeze fitting, preprocessing, selection and meta-training using labels strictly earlier than C. This is stronger than merely requiring training labels before B: a model trained to the end of August could not have existed at a 24-hour origin on 31 August 00:00 for a 1 September target.
+
+Final point-model and Ridge fitting cutoff is 1 December 00:00−hΔ, exclusive. It intentionally excludes the last h observations of November from fitting/selection. These observations may later be used as origin-available history, but never retroactively to refit. Final models then remain parameter-frozen through December and January. For static intervals, calibration uses December targets strictly earlier than 1 January 00:00−hΔ so that its quantile already exists at the earliest January origin. This omits the final h December targets from the calibration pool; retain and explain their exclusion. January’s full target calendar remains eligible subject to documented data-quality exclusions. Final calibration cutoffs are 31 December 23:00, 31 December 21:00 and 31 December 00:00 for h=4,12,96 respectively, all exclusive.
+
+Store origin_time, target_time, source timestamps, source availability, fit_label_max_time, selection_label_max_time, fold and run_id. Assert target=origin+hΔ and all fitting/selection labels < every forecast origin. History may roll forward as observations actually mature during validation/test; that is legitimate forecasting information, not permission to retune. The empirical test begins only after configuration, code, data exclusions and artefact hashes are frozen. January values must not influence data-driven thresholds or exploratory plots before then.
+
+Sources: P01, P02
+
+
+
+M03 — Ridge training and independent meta checks
+
+Disposition: operational_default_set
+
+Construct the OOF matrix manually using the clipped predictions of Extra Trees, LightGBM and CatBoost, inner-joined on unique (station,horizon,origin,target) keys. No passthrough original features. Fit StandardScaler on meta-training OOF inputs only, then Ridge with alpha=1.0, fit_intercept=True and solver=svd. Alpha=1 is an explicit fixed engineering default, not an empirically optimal value; there is no search of its value in this version. The intercept is not penalised. Retain standardised and back-transformed MW coefficients/intercept, plus scaler means/scales.
+
+September OOF is the first meta-training material. For October’s independent meta check, train Ridge only on September OOF labels earlier than the earliest October origin. For November, use earlier eligible September–October OOF. Consequently there is no independent September stack score. Any comparison of stack versus component/benchmark development scores uses the October–November common cohort, never a three-month base score versus a two-month stack score. Final Ridge fits eligible September–November OOF labels before the final pre-December cutoff. Refit the component procedures separately on eligible August–November data; do not train Ridge on their in-sample predictions.
+
+Report coefficient signs/magnitudes for the October, November and final fits, using raw MW coefficients for comparison. Pearson residual correlations and leave-one-model-out fits use identical cohorts and the same fixed penalty/scaling rules. Each removed-component stack is retrained on the reduced OOF matrix; dropping a term from the fitted full stack is not the ablation. The final component models may differ from historical OOF settings; this usual stacking distribution change is reported as a limitation and checked by component error/coefficient diagnostics.
+
+Sources: P01, P03
+
+
+
+M04 — Delayed one-hour ACI
+
+Disposition: operational_default_set; measurement release semantics gate remains
+
+Apply ACI only to the selected one-hour point model used for the principal static interval comparison. Initialise working alpha=0.10 and a fixed pool of eligible December absolute residuals. Set gamma=0.005, the experimental choice in Gibbs and Candes section 2.1; it is literature-derived, not tuned for Station01. Do not add January scores to the pool. Do not refit the point model. Do not reset alpha daily. This isolates adaptation of the quantile level, and the no-reset choice is fixed before seeing January; the daily-reset design in Suresh et al. is discussed, not silently mixed into the implementation.
+
+Issue a one-hour forecast at t and store its interval/alpha in a queue keyed by target t+4Δ. When an observation becomes available, score it against the interval that was actually issued and update alpha <- clip(alpha + 0.005×(0.10−miss),0,1) exactly once. At each origin, process matured observations in timestamp order before issuing the next interval. With zero measurement latency, the first update arrives four steps later. If verified measurement latency is positive, the release queue must delay it further; never compress the four-step delay. Missing/invalid targets cause no alpha update and are logged. Duplicate or backward-time events fail validation.
+
+Alpha=0 or a conformal rank beyond the score count gives infinite unbounded radius and hence [0,20] after physical clipping. Alpha=1 gives radius 0 (a singleton at the clipped point prediction), an explicit endpoint convention for the proposal’s projected update. Record projection hits and full-range/singleton counts. Because of dependence, delay, projection and the bounded support, report empirical coverage and width; do not transfer an exact long-run coverage guarantee from another ACI variant. The first January targets have origins in late December; initialise immediately before their earliest origin from only the eligible December pool, with no warm-start feedback from unissued forecasts.
+
+Sources: P01, P04, P05, P06
+
+
+
+M05 — Native data and NWP access gate
+
+Disposition: data_dependent_gate_open; F4_fail_closed
+
+The authorised source is PVOD v1.0 Version 4, Station01. Verify the exact source version, original download checksum, licence/use terms, UTC timestamp definition, interval-start/end meaning, power/weather units, installed capacity and station coordinates against the saved official data audit. A DOI resolving to a newer version does not authorise substituting it. Preserve raw bytes separately from a derived modelling table. Convert to Asia/Shanghai before calendar assignment. The proposal’s expected 17,664 timestamps is an expectation to test, not a count to manufacture.
+
+F4 requires evidence for each selected NWP record of (i) forecast issue time strictly earlier than origin, (ii) actual publication/availability time no later than origin, and (iii) valid time equal to target. Issue time must not exceed availability. Choose the latest eligible published issue for the target; ties require a deterministic source rule. An operational schedule may support a documented mapping only when source evidence fixes its timezone and publication latency. Valid-time columns, alignment with actual weather, or good forecasting accuracy are insufficient.
+
+The saved intake audit now confirms the exact Version 4 archive MD5 matches the official download, UTC source timestamps, Station01 coordinates longitude 117.45722/latitude 38.18306, 20,000 kW installed capacity and power measured in MW. August–November contains 11,712 rows, with no missing grid points, conflicting timestamps, missing predictor values or power outside 0–20 MW. These are data-quality observations, not model performance results. The audit also shows a complete July 2018 (2,976 timestamps), so the proposal’s description of August–January as the earliest six complete months is factually inaccurate. Retain the explicitly specified August–January dates and document this correction; do not shift the study or consume July warm-up history.
+
+F4 enabled=false is now the core disposition: native data have valid timestamps but no issue/run/availability fields. Use F1–F3 under the explicit proposal fallback and report RQ1’s future-NWP contribution as not estimable from verified information. A documented once-daily weather-model schedule alone does not prove the selected records’ origin availability. Do not fabricate issue times or replace future NWP with realised target-time local weather. F4 may enter a later version only if the operational provenance gate is resolved before final testing. Exact V4 licence is CC BY 4.0 on the official file page; retain attribution. The separate toolkit is MIT and its README requests scientific research use and article citation. The interval-start/end and actual measurement-release interpretation remain unverified; zero telemetry latency is only a stated simulation assumption.
+
+Sources: P01, P11, P12
+
+
+
+M06 — Feature dictionary and causal missingness
+
+Disposition: operational_dictionary_set; native column and release mapping gate remains
+
+F1 describes the TARGET: sine/cosine of local time of day (period 24 hours), sine/cosine of fractional day of year (365 or 366 by that calendar year), geometric solar elevation, and sine/cosine of solar azimuth from verified coordinates and timezone-aware target timestamps. All are deterministic and known at origin. Use pvlib solarposition method nrel_numpy with fixed environmental defaults only where required; never supply realised target weather. Daylight is geometric target elevation >0 degrees. Do not include target power or contemporaneous measured irradiance in F1.
+
+F2 adds power lags k=[1,2,4,8,12,24,48,96] relative to ORIGIN and shifted rolling mean/sample standard deviation over w=[4,12,96]. All rolling windows contain y_(t−w),...,y_(t−1), shift=1, min_periods=w, standard deviation ddof=1. No tree lag0 in the core feature dictionary; this follows the proposal’s strictly-before-origin history equations. The maximum history is 96 steps. Use no pre-August observations for feature warm-up in the core dataset; report the resulting early-August exclusions.
+
+F3 adds every documented numerical local weather measurement, subject to the native dictionary and availability verification, at origin lags [1,4,12,96] and rolling means [4,12] with the same shift=1/full-window convention. Convert wind direction to sine/cosine before lagging/averaging; never arithmetic-average degrees across 0/360. Do not include future/local observations. F4 adds only verified target-time NWP values, with angular encoding if required. Fix and hash the exact native-to-feature map before development model selection.
+
+Persistence and seasonal naive retain the proposal’s exact y_t and y_(t+h−96) equations. The simulation issues immediately after y_t is observed with zero telemetry latency only if the timestamp is documented as a completed observation; actual system latency is not asserted. If labels denote an interval start, shift release to interval end and revise the origin-availability map before comparison. At h=96, seasonal naive equals persistence under these equations; keep both named benchmarks and explain the identity. If y_t is unavailable, report the planned benchmark row missing rather than silently substitute a stale observation under its name.
+
+Core predictor handling is complete case: no target imputation, no interpolation across future observations, no forward-fill by default. An isolated-gap imputation sensitivity can only be separately specified using development evidence before the final freeze. Identical duplicate rows may be collapsed with an audit count; conflicting duplicates and physically invalid targets are excluded until source resolution. Valid targets remain within verified 0–20 MW; do not clip ground truth into validity. Quality flags such as curtailment/outage require metadata-based decisions, not deletion merely because forecast error is high.
+
+Sources: P01, P08
+
+
+
+M07 — Models, budgets, physical clipping and comparison cohorts
+
+Disposition: operational_default_set; native data and package smoke gates remain
+
+Use the exact three tree families and three benchmarks. Each supervised tree is fitted directly for h=4,12,96. SARIMA produces its native h-step state-space forecast from information available at origin; no other fitted horizon’s prediction is fed into it. The daily season is 96. Its eight candidate order pairs are listed in protocol.json. Select orders by earlier inner-block MAE with fixed-origin parameter fits and sequential filtering; never select by the held-out outer month. Use trend=n, enforce_stationarity=True, enforce_invertibility=True, simple_differencing=False, L-BFGS maxiter=200. If a candidate does not converge, retry the SAME candidate once at maxiter=500, record warnings, and reject it if still unconverged/nonfinite. No unrecorded order expansion. If all eight fail, label SARIMA unavailable and stop a claim of completing all planned benchmarks; retain preliminary results separately.
+
+For SARIMA, retain the regular 15-minute grid and use missing endogenous observations in its state-space filter rather than invented targets. After fitting, extend/filter observed values in time order, including previously withheld history as it becomes available, without parameter refitting; no smoother with future observations. Trees/Ridge remain fixed within each validation block and throughout December/January. Every model’s prediction, including both naive methods and Ridge, is clipped to [0,20] only after estimation. Save unrestricted and clipped values separately. The primary scores and Ridge inputs use clipped values consistently.
+
+Each ablation/model table uses one predeclared common row cohort per horizon and partition: valid target, required history, all admitted feature groups and all models being compared available. Build it from the union of feature requirements, then intersect by exact timestamp keys. Also publish each exclusion reason and per-model prediction failure count. Never let a failing model disappear silently from a denominator; if model failure shrinks a cohort after predictions, label a secondary reduced-cohort comparison and retain original coverage counts. F4 availability, when proved, gets both an F1–F4 common-cohort table and an F1–F3 core-cohort table; do not compare scores from different rows as a feature gain.
+
+Primary selection criterion is all-hours mean MAE. Report MAE/RMSE/MBE in MW and nMAE=100×MAE/20, where MBE=mean(prediction−actual), positive for overprediction. Rank strongest tree by the three outer-fold mean MAEs, with tie order Extra Trees, LightGBM, CatBoost fixed beforehand; final error comparisons use January. For the primary interval recipient, compare strongest tree, Ridge and benchmarks on October–November common timestamps (the months with honest stack forecasts); use mean MAE and tie priority persistence, seasonal naive, SARIMA, Extra Trees, LightGBM, CatBoost, Ridge. This selection rule may select a simple model; never force stacking to win.
+
+Use seed 1229674 for model fits; search seed 1229674+h, explanation seed 20261012+h and bootstrap seed 1229674+h. Limit execution to eight total worker threads, one concurrent model fit and 16 GB soft memory budget, subject to lower available resources. The parent’s isolated thesis/.venv lock is the run environment; imported versions and CPU/thread settings must be saved with each run. Timing reports include hardware, fit/prediction/explanation durations and actual peak memory where measured.
+
+Sources: P01, P02, P07
+
+
+
+M08 — Operating strata and explanation comparisons
+
+Disposition: operational_default_set; numeric thresholds await development data
+
+Use daylight target solar elevation >0; all other timestamps are night. Define realised ramp at target u as abs(y_u−y_(u−1)) in MW per 15 minutes, requiring both observations valid. This is an evaluation stratum only, never a predictor available at origin. Low/medium/high boundaries are the 1/3 and 2/3 empirical quantiles of daylight development ramps. For fold diagnostics fit thresholds on that fold’s permitted earlier training labels; final thresholds use eligible August–November development labels only and are frozen before December/January. Use quantile method linear; low <=q1, medium q1<r<=q2, high>q2. Report tied/collapsed bins rather than inventing balanced groups. Report all-hours ramp tables too using the same frozen thresholds, with night counts explicit.
+
+Explain the strongest tree family at each horizon, not the complete stack. Use TreeExplainer(feature_perturbation=interventional, model_output=raw) with up to 256 uniformly selected earlier training rows as background, fixed seed. The explained quantity is unrestricted model output in MW; SHAP values do not add to a capacity-clipped prediction. Save raw-versus-clipped frequency and additivity checks. Do not use a final August–November-fitted model to claim independent September explanations. Across development months use the saved prior-fitted models of the eventually selected family and identify changing feature groups/configurations; this is retrospective descriptive analysis, not another selection loop.
+
+For each partition use at most 2,048 uniformly sampled common eligible timestamps, same IDs for relevant models, plus all rows if fewer. Compute global mean absolute SHAP; condition-specific means use rows within that same uniform sample, with actual counts. A small stratum (<30 explained rows or <5 represented days) is labelled insufficient for stable ranking. Do not stratify evenly then call an unweighted average a population global importance. Rank ties use average rank; report Spearman correlations and top-k overlap with k=min(10,number of features). Across different feature schemas compare the explicit common feature set and separate F1/F2/F3/F4 group aggregates, listing excluded names.
+
+Blocked permutation permutes entire local target-day trajectories among complete 96-row days, preserving within-day slot order. Use the same 20 non-identity day permutations for every feature/model comparison within a horizon/fold. Keep labels and unpermuted columns fixed. Do not join incomplete days into artificial 96-row blocks. Report the complete-day subset and re-evaluate baseline MAE on that subset. Primary permutation units are named features; derived sin/cos pairs are a joint unit. Also jointly permute the complete lag/rolling family of each physical variable as a correlation-aware sensitivity. This is predictive reliance on perturbed data, not a causal effect. Compute rank/stability and condition breakdowns on the permuted cohort; correlations among lags can dilute individual importance. Ridge explanations remain coefficient/residual/leave-one-model-out diagnostics.
+
+Sources: P01, P09
+
+
+
+M09 — Static intervals and paired uncertainty estimates
+
+Disposition: operational_default_set; numerical outcomes await frozen experiment
+
+The principal static 90% intervals are attached to one horizon-specific point model chosen on pre-December development evidence by M07. To make the stack-versus-strongest-tree uncertainty comparison explicit, also calibrate both the final Ridge stack and the strongest tree at every horizon when they are not already the recipient; label these secondary comparisons. Every recipient has its own calibration residuals on a common eligible December pool. Scores are abs(actual−CLIPPED point forecast). Freeze q as the ceil((n+1)×0.90)-th ordered score without interpolation. If this rank exceeds n, q=+infinity; do not substitute the maximum finite score. Empty/invalid score pools fail. Require at least 100 eligible residuals across seven days for the planned empirical interval analysis; smaller samples are reported as insufficient, not padded.
+
+An interval is [max(0,clipped_point−q), min(20,clipped_point+q)] with inclusive endpoints. Main evaluation uses exactly that issued interval. Do not recenter with raw predictions or recalibrate static intervals on January. Save unclipped bounds as audit fields. Report PICP, coverage gap=PICP−0.90, MPIW and mean interval score at alpha=0.10, including all-hours, daylight and frozen ramp groups. Expected coverage is an empirical target under serial dependence and seasonal drift; no unconditional distribution-free guarantee is asserted.
+
+For paired model differences use a non-wrapping moving-block bootstrap whose atomic units are consecutive local calendar days containing the same eligible row IDs for both methods. Use fixed blocks of three consecutive calendar days; sample starting positions uniformly, concatenate blocks and truncate to the original number of days. Preserve each sampled day’s complete paired row arrays and within-day order. Recompute MAE, RMSE, MBE and interval metrics from row-level values; do not average daily RMSE to claim overall RMSE. Missing calendar days cannot be stitched together. Use 2,000 replicates, seed 1229674+h, percentile 2.5/97.5 bounds; retain the paired effect sign (candidate minus comparator), sample sizes and eligible-day/block counts.
+
+Predetermined sensitivities use block lengths one and seven days, not a January-optimised block length. Only report a block-based interval if at least ten eligible days and five candidate consecutive blocks exist; report insufficiency otherwise, including sparse ramp strata. For condition-specific metrics keep the original sampled day blocks and then select that condition, rather than resampling sparse condition rows independently. Intervals are conditional on the fitted models and one January month; they do not include model-selection uncertainty or establish seasonal/site generality. Multiple model/horizon intervals are descriptive and are not familywise-adjusted hypothesis tests. The non-wrapping method under-samples boundary days; retain this limitation rather than silently switching the proposal to a stationary bootstrap.
+
+Sources: P01, P05, P10
+
+
+
+MACHINE-READABLE SETTINGS
+
+Exact tree defaults, finite search spaces, eight SARIMA orders and seeds are in protocol.json.
+
+Parent environment: thesis/.venv, requirements.lock.txt. Eight total workers, one model fit, 16 GB soft memory cap.
+
+
+
+REMAINING DATA/EXECUTION GATES
+
+G01: Measurement interval-label interpretation — Version 4 identity/licence/timezone/units/capacity resolved in source manifest; interval-start/end meaning remains unverified
+
+G02: NWP issue/publication availability proof — F4 disabled until demonstrated; missing proof invokes proposal F1-F3 fallback
+
+G03: Current power/local-weather measurement completion and availability semantics — must state verified timestamp interpretation versus zero-latency simulation assumption
+
+G04: Feature-level/common-cohort sufficiency after lag construction — raw development grid passed 11,712 rows with no missing or invalid-power rows; post-feature counts and inner-fold sufficiency still to verify
+
+G05: Native column dictionary, numeric ramp thresholds, selected models and causal OOF provenance — requires development execution; choices and artefacts frozen before final test
+
+G06: Calibration cohort and locked single-pass January evaluation — not performed by protocol work; all model/threshold code first validated and frozen
+
+
+
+PRIMARY SOURCES (ACCESSED 12 OCTOBER 2026)
+
+P01 — Controlling research proposal, sections 6 and 7; equations and Tables 7.1–7.3
+
+LJMU_Research_Proposal.docx
+
+Controlling document; exact research scope retained.
+
+P11 — Saved official Version 4 intake audit, 12 October 2026
+
+thesis\data_audit\intake_audit.json
+
+Verified archive identity, native fields, timezone, power/capacity units and development-only quality counts; held-out outcomes were not parsed.
+
+P12 — Official source and licence manifest, 12 October 2026
+
+thesis\data_audit\source_manifest.json
+
+Exact V4 CC BY 4.0 evidence and distinct MIT toolkit licence; source/time/units reconciliation.
+
+P02 — scikit-learn TimeSeriesSplit documentation
+
+https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html
+
+Chronological expanding splits and gap; exact timestamp guards below are project decisions.
+
+P03 — scikit-learn StackingRegressor documentation
+
+https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.StackingRegressor.html
+
+Default KFold and prefit overfitting risks motivate an explicit chronological OOF matrix.
+
+P04 — Gibbs and Candes (2021), Adaptive Conformal Inference Under Distribution Shift, section 2.1
+
+https://proceedings.neurips.cc/paper_files/paper/2021/file/0d441de75945e5acbc865406fc9a2559-Paper.pdf
+
+Update direction and literature experiment step size 0.005; the delayed, projected fixed-pool implementation here is a declared study variant.
+
+P05 — Angelopoulos and Bates, A Gentle Introduction, arXiv v6
+
+https://arxiv.org/html/2107.07511v6
+
+Split-conformal order statistic and exchangeability limitations; project adds explicit finite-sample endpoint handling.
+
+P06 — Suresh, Revathi and Guerrero (2026), Scientific Reports 16,11730
+
+https://www.nature.com/articles/s41598-026-40911-x
+
+Daily-reset PV variant exists. This protocol fixes no reset instead and does not adopt that paper’s random train/calibration splitting.
+
+P07 — statsmodels SARIMAXResults.extend documentation
+
+https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.sarimax.SARIMAXResults.extend.html
+
+Filter newly observed data without re-estimating parameters; do not smooth with future outcomes.
+
+P08 — pvlib get_solarposition documentation
+
+https://pvlib-python.readthedocs.io/en/stable/reference/generated/pvlib.solarposition.get_solarposition.html
+
+Timezone-aware times and coordinates; use geometric elevation to avoid observed target-time weather.
+
+P09 — SHAP TreeExplainer documentation
+
+https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html
+
+Set perturbation/background/raw output explicitly and check additivity.
+
+P10 — arch time-series bootstrap documentation
+
+https://bashtage.github.io/arch/bootstrap/timeseries-bootstraps.html
+
+Non-wrapping moving blocks versus circular/stationary methods; boundary undersampling is a limitation of the proposal’s chosen moving-block procedure.
+
+
+
+VALIDATION LIMIT
+
+temporal_test_report_20261012.json records adversarial synthetic rule checks. It contains no research accuracy, coverage or model superiority result.

@@ -1,0 +1,6 @@
+# Install into the isolated .venv-neural only; preserve the original study environment.
+# Parent orchestration must freeze the selected CPU/CUDA torch wheel and full environment.
+-r ../../research/requirements.lock.txt
+# Freeze resolved torch build, CUDA wheel index and psutil in the run environment.
+torch
+psutil

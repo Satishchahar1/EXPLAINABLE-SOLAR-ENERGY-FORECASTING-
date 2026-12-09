@@ -1,0 +1,18 @@
+TIMING CLARIFICATION — 12 OCTOBER 2026
+
+Companion to Execution_Resource_Amendment_20261012.txt, which remains unchanged
+as the scheduling record hashed by the active SARIMA run.
+
+The old pilot's 46.012676-second elapsed value included time waiting for the
+shared model execution lock. It is an observed elapsed duration, not a pure
+optimizer-computation benchmark. The resource amendment and progress comments
+should be read with this correction. Its 19 iterations, 132 likelihood calls,
+convergence and approximate 171 MB peak working-set evidence remain correct.
+
+The active implementation separately records lock_wait_seconds,
+fitting_seconds and total elapsed. The same first candidate completed in
+approximately 10.24 seconds in a dedicated single-thread worker. Exact timing
+must be taken from the active fit-cache attempt record, not the old pilot.
+Timing differences across process/thread configurations are not model accuracy
+evidence. The new independent scheduling arrangement remains within the user's
+CPU/RAM ceilings and preserves the statistical experiment.

@@ -1,0 +1,67 @@
+THIRD COMPUTE SCHEDULING AMENDMENT — 13 OCTOBER 2026
+
+Scope: resume-time scheduling of the remaining development fits. This changes
+processor allocation only. It does not change the supplied proposal, frozen
+statistical protocol, candidate grids, cutoffs, optimizer or 288 unique planned
+SARIMA precomputations. Existing tree/SARIMA/shared source files stay unchanged.
+
+Reason
+Completed exact-fit timing records indicate a long remaining SARIMA queue,
+especially the seasonally differenced candidates. An empirical extrapolation
+of completed fits and remaining training lengths placed the primary h4+h12
+queue at roughly 65-136 ideal eight-worker minutes, before filtering/final fits.
+This is a broad scheduling estimate, not a promised completion time. The third
+pool may reduce that critical queue by precomputing pending h12 tasks while the
+primary finishes h4. No search slots are added or dropped for speed.
+
+Hard activation gate
+Do not launch the third pool until all nine tree family/horizon combinations
+are complete and the tree runner process has exited. The separate h12 helper
+must first pass independent review and its boundary/cache-bridge tests.
+
+Allocation after activation
+- Three pools with at most eight SARIMA processes each; one native/BLAS thread
+  per worker, preserving the frozen implementation.
+- Constrain every SARIMA controller/worker to logical CPUs0-23 with OS affinity
+  mask0xFFFFFF. New h12 children inherit a verified parent mask before spawning.
+- Constrain the explanation launcher and its runner to CPU24 with mask0x1000000.
+  Prediction thread settings remain explicitly bounded, but only one logical
+  CPU can execute that process at a time. SHAP mathematics and sample sizes stay
+  unchanged. Ridge/other numerical side work shares the same CPU24 allocation.
+- At most25 of32 logical CPUs are available to the concurrent numerical jobs:
+  78.125 percent, below the user's80 percent ceiling. Seven logical CPUs remain
+  outside these research affinity masks. Affinity is scheduling, not a change
+  to trained model parameters or output interpretation.
+- Retain the stricter24 GB aggregate soft-memory guard. The user's100 GB ceiling
+  does not increase this project limit. Monitor all current owned Liverpool
+  research processes, not just the peer PIDs known by the older frozen pools.
+- On a memory/affinity failure, stop the additional owned pool and record the
+  condition; retain completed atomic caches. Never stop unrelated user processes.
+- Existing lower worker limits apply before activation or after pools exit.
+
+Separate h12 output and cache publication
+Use a versioned helper/output directory and unchanged frozen worker functions.
+Derive allowed identities from the original planned job grid. Schedule h12
+cutoffs in descending order because the primary pool queued ascending windows.
+Consult primary cache before dispatch and skip an already valid completed fit.
+Duplicate in-flight computation remains possible because the primary queue was
+already submitted; it does not add a unique candidate or alter selection.
+Retain secondary originals, exact code hashes, source signatures and a ledger.
+Publish only complete valid records using atomic create-if-absent. Never
+overwrite a primary record. If both executions exist, check exact fit status,
+parameters and training provenance; report any difference instead of assuming
+equivalence. Reverify bridge destinations after the primary finishes.
+
+Pre-activation tree protection
+The frozen tree runner uses the native CatBoost prediction default. Its active
+process was externally limited to CPUs0-7(mask0xFF) to bound that fan-out while
+preserving the eight-worker fit settings and cache identity. See
+evidence/resume_20261013/tree_cpu_affinity.json. The earlier15-second resource
+sample of68.47 percent research CPU and3.22 GB RSS is a bounded observation,
+not a peak-use guarantee.
+
+Authorization
+The user explicitly resumed the development work on13 October and permits up
+to80 percent CPU/100 GB RAM for substantial computation. This reversible
+scheduling choice stays within that authorization and the lower memory guard.
+It is not a change to the research design or a claim of supervisor approval.

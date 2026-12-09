@@ -1,0 +1,44 @@
+SECOND COMPUTE SCHEDULING AMENDMENT — 12 OCTOBER 2026
+
+Scope: additional independent precomputation for the 24-hour SARIMA horizon.
+The supplied proposal, frozen statistical protocol and active runner source
+remain unchanged. This record supersedes the combined numerical-worker limit
+of the first scheduling amendment only while the secondary precompute runs.
+
+Evidence motivating the change: the exact seasonally differenced SARIMA orders
+require several minutes for some early training windows. Completed fits remain
+converged under the frozen 200-iteration / same-candidate 500-iteration retry
+policy. The first run is healthy, uses approximately 2 GB combined memory and
+must not be interrupted or have its active source/cache identity changed.
+
+The original eight-worker pool queues h4, then h12, then h96. A separate pool
+may precompute only h96 concurrently using the SAME frozen fit implementation,
+source data, cutoffs, candidate orders, optimizer, seeds and one-thread settings.
+Its output directory is separate. Completed cache records may be made available
+to the original run only after exact signature/hash checks, with atomic
+create-if-absent semantics. Never overwrite an existing primary cache record.
+Preserve the secondary original and a merge ledger. The original worker checks
+its cache when a queued fit starts, so it can reuse the identical completed h96
+fit when its queue later reaches that horizon. No extra search candidates or
+forecast/selection results are introduced by the secondary scheduler.
+
+Limits while both pools are active:
+- Sixteen SARIMA processes maximum in total, each one native/BLAS thread.
+- One tree/explanation-side numerical job with at most eight workers.
+- Twenty-four numerical workers in total = 75% of 32 logical CPUs, below the
+  user's explicit 80% ceiling. Preserve responsiveness and reduce if necessary.
+- Retain the 24 GB aggregate soft-memory ceiling, below the user's 100 GB cap.
+  The secondary scheduler must account for its controller/workers, the original
+  SARIMA controller/manager/workers and the active tree-side process(es).
+- No new model-fitting process pool beyond these two SARIMA pools.
+- After the secondary pool exits, the existing lower active worker count applies.
+
+Approval basis: the user's standing instruction permits up to 80% CPU and100 GB
+RAM for substantial computation, and the user authorized completing this stage.
+This is a reversible scheduling implementation choice within that scope. It is
+not a change to the research design or a claim of supervisor approval.
+
+Preserve both older timing/scheduling records. The 46-second initial pilot was
+elapsed time including lock waiting; see Execution_Timing_Clarification_20261012.txt.
+Record the secondary scheduler's code hash, actual worker/PID/peak-memory evidence
+and cache-merge provenance in its own manifest before describing it as executed.

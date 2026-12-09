@@ -1,0 +1,16 @@
+field,unit,source,admissibility
+date_time,UTC timestamp,Original article Table 1; native Version4 header,Timestamp alignment only
+nwp_globalirrad,W/m2,Original article Table 1; native Version4 header,F4 excluded until forecast issue/availability mapping verified
+nwp_directirrad,W/m2,Original article Table 1; native Version4 header,F4 excluded until forecast issue/availability mapping verified
+nwp_temperature,degrees C,Original article Table 1; native Version4 header,F4 excluded until forecast issue/availability mapping verified
+nwp_humidity,percent,Original article Table 1; native Version4 header,F4 excluded until forecast issue/availability mapping verified
+nwp_windspeed,m/s,Original article Table 1; native Version4 header,F4 excluded until forecast issue/availability mapping verified
+nwp_winddirection,"degrees, north clockwise",Original article Table 1; native Version4 header,F4 excluded until forecast issue/availability mapping verified
+nwp_pressure,hPa,Original article Table 1; native Version4 header,F4 excluded until forecast issue/availability mapping verified
+lmd_totalirrad,W/m2,Original article Table 1; native Version4 header,Historical only at or before origin; operational latency assumption must be recorded
+lmd_diffuseirrad,W/m2,Original article Table 1; native Version4 header,Historical only at or before origin; operational latency assumption must be recorded
+lmd_temperature,degrees C,Original article Table 1; native Version4 header,Historical only at or before origin; operational latency assumption must be recorded
+lmd_pressure,hPa,Original article Table 1; native Version4 header,Historical only at or before origin; operational latency assumption must be recorded
+lmd_winddirection,degrees,Original article Table 1; native Version4 header,Historical only at or before origin; operational latency assumption must be recorded
+lmd_windspeed,m/s,Original article Table 1; native Version4 header,Historical only at or before origin; operational latency assumption must be recorded
+power,MW,Original article Table 1; native Version4 header,Outcome at target; predictor only at or before origin

@@ -1,0 +1,72 @@
+FIFTH COMPUTE SCHEDULING AMENDMENT - 13 OCTOBER 2026
+
+Scope and reason
+Finish the existing development computations using the same scientific sources,
+data, candidates, selection rules, fitted-model arithmetic and validation gates.
+The h96 and h12 supplemental precomputation pools have exited. Their 288 planned
+fits have passed independent cache verification. Three selected final SARIMA fits
+are an independent remaining source of elapsed time. December and January
+outcomes remain unopened. No GPU environment change is authorized by this record.
+
+Selected-final SARIMA helper
+- A separately reviewed evidence/sarima_parallel_final/parallel_final_helper.py
+  may select and compute only the already-prescribed h12 and h96 final fits.
+- Selection must call the unchanged sarima_runner.select_candidate against the
+  exact existing eight candidate orders and cached development fits. It may not
+  add candidates, new evaluation dates, retries or alternate scoring rules.
+- During those selection calls only, the helper may visibly replace its imported
+  sarima_runner.model_slot binding with an exclusive operational compute lease.
+  Restore that binding in finally. The replacement enforces unchanged single-
+  thread numerical limits, source identity, CPU affinity and memory checks.
+  Demonstrate numerical equivalence with the original selection path before use.
+- The two selected fits use the original worker_initialize and worker_fit path,
+  original convergence policy and exact cache identities. Fit parameters are not
+  approximated, shortened or changed. The primary runner continues its own path.
+- Store helper output in an isolated cache. Validate each result and publish to
+  the primary cache only when the exact target is absent. An existing primary
+  result must be compared, never overwritten. Reverify bridge equivalence after
+  all writers have stopped. Preserve failed attempts and diagnostic evidence.
+
+Resource allocation
+- Preserve the SARIMA CPU 0-23 affinity mask (0xFFFFFF), including the primary
+  runner and helper descendants. The selected-final helper has at most two fit
+  workers with one numerical thread each. Its selection work is one-threaded.
+- Continue up to eight explanation workers, one CPU each from 16-23, using the
+  reviewed operational scheduling described by Amendment 4. The original
+  explanation runner, native adapter and scientific sample sizes stay frozen.
+- Controllers, final assembly and other side work use CPU 24. These assignments
+  overlap within CPUs 0-24; they are not exclusive physical processor claims.
+- The maximum union remains 25 of 32 logical CPUs (78.125 percent), below the
+  user's 80 percent ceiling. Retain the stricter project 24 GB aggregate resident
+  memory guard. Do not expand to the user's 100 GB ceiling.
+- Resource guard version 4 adds exact-path recognition for the selected-final
+  helper and its focused test script. Descendants inherit their parent's role.
+  Preserve all other version 3 ownership, identity, affinity, memory, atomic
+  publication retry and bounded cleanup behavior. Unrelated apps are excluded.
+
+Explanation resume and operational lifecycle
+The earlier dispatcher stopped after a worker-exit inventory race. Completed
+partitions remain valid only after their existing full audits pass. A reviewed
+repair may distinguish an actually exited process using a retained OS handle
+from an inaccessible live process. Live inspection failures must still stop
+owned work. A real multiworker completion/publication/resume lifecycle test is
+required before activation. Preserve source snapshots and failure records.
+
+Activation and final validation
+- Independently review the helper, revised dispatcher and guard; record exact
+  source hashes, test evidence and the prescribed numerical-equivalence check.
+- Root-generated immutable gates bind the reviewed sources, amendment, current
+  resource guard and relevant predecessor/peer process identities. Verify the
+  new guard is active before retiring the old guard or starting new workers.
+- Final evidence must retain all five scheduling amendments and source-bound
+  activation/completion records. Complete the unchanged scientific audits,
+  27 sampled native SARIMA forecast reproductions, all nine explanation audits,
+  common-cohort comparison and the rendered notebook review before certifying
+  the development stage complete.
+
+Authorization boundary
+This scheduling work follows the user's explicit continuation and instruction
+to continue on CPU when switching to the graphics card is not safely validated.
+It changes elapsed-time scheduling only. It is not supervisor approval, a
+research-design amendment, a final-test result or permission to restart after a
+future user-requested pause. The original proposal and protocol remain frozen.

@@ -1,0 +1,42 @@
+{
+  "protocol_id": "LJMU-PVOD-20261012-v1",
+  "frozen_date": "2026-10-12",
+  "recorded_utc": "2026-10-12T09:28:41.835589+00:00",
+  "purpose": "Development protocol snapshot before tree/SARIMA/stack experiments; no supervisor approval implied. Version any later change before January evaluation.",
+  "files": {
+    "protocol.json": {
+      "sha256": "c34b928d40a43e329d5b1d46d09a70de18ad28e2e26d564dca7f2a46b5fcf831",
+      "bytes": 44622
+    },
+    "Research_Execution_Protocol_20261012.txt": {
+      "sha256": "23f64c4f8e85f944333951eada15ee77e03b7e3f316511762fe581244f64621a",
+      "bytes": 33878
+    },
+    "build_protocol.py": {
+      "sha256": "50a0e17aa7812c74773ffc9695306757ffb5bae5bdf749c131edf54dc082969e",
+      "bytes": 41879
+    },
+    "temporal_rules.py": {
+      "sha256": "f730639ec7422f6c6ec3fdafacfd9e37ba60c4248015b47aca5f2efaaa65c22d",
+      "bytes": 9996
+    },
+    "test_temporal_rules.py": {
+      "sha256": "b338ccbe246d969c6116d5ab688ef0a626217049ed762d7ad7f359b539549e8c",
+      "bytes": 8990
+    },
+    "temporal_test_report_20261012.json": {
+      "sha256": "3f4bf1fa392b3fc1d66f013f4291a0bead00c0346e5e92533c91014bbbaf4b96",
+      "bytes": 2517
+    },
+    "protocol_scope_validation_20261012.json": {
+      "sha256": "236eb5e1c1bc1de98cec709fdead8d0411c9747b057992f069979ab3b75d93a5",
+      "bytes": 433
+    },
+    "sources/Gibbs_Candes_2021_ACI.pdf": {
+      "sha256": "09bafbdf509e985fd5add45f13a93f426d9083814dec3e78721711aac4ec035a",
+      "bytes": 845022
+    }
+  },
+  "synthetic_tests_passed": 25,
+  "research_results_included": false
+}
